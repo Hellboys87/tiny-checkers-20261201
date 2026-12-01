@@ -13,9 +13,10 @@ for i in range(32):
  r=i>>2;f=(i&3)*2+(r&1)
  NB.append([((i+4*d+(r&1)+(e-1)//2) if 0<=r+d<8 and 0<=f+e<8 else -1,(i+8*d+e) if 0<=r+2*d<8 and 0<=f+2*e<8 else -1,d) for d,e in((1,1),(1,-1),(-1,1),(-1,-1))])
 class AB(Exception):pass
-LIM=20000
+LIM=30000
 ND=0
 TT={}
+KI=[[0,0] for _ in range(24)]
 def ev(b):
  t=0
  for i,p in enumerate(b):
@@ -87,15 +88,17 @@ def ab(b,s,d,a,be,pl):
  ms=gen(b,s)
  if not ms:return -10000+pl
  bm=e[3] if e else None
- ms.sort(key=lambda m:(m!=bm,-j(m)))
+ ms.sort(key=lambda m:(m!=bm,-j(m),m!=KI[pl][0] and m!=KI[pl][1]))
  ao=a;best=-10001;bestm=ms[0]
  for m in ms:
   c,cr=do(b,m,s);v=-ab(b,-s,d-1,-be,-a,pl+1);undo(b,m,c,cr,s)
   if v>best:best=v;bestm=m
   if best>a:a=best
-  if a>=be:break
+  if a>=be:
+   if j(m)==0:KI[pl][1]=KI[pl][0];KI[pl][0]=m
+   break
  TT[k]=(d,best,-1 if best<=ao else 1 if best>=be else 0,bestm)
- if len(TT)>120000:TT.clear()
+ if len(TT)>250000:TT.clear()
  return best
 def choose(pos,legal):
  global ND
