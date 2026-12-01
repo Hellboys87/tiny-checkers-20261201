@@ -18,15 +18,14 @@ ND=0
 TT={}
 KI=[[0,0] for _ in range(24)]
 def ev(b):
- t=0;n=0;k=0
+ t=0
  for i,p in enumerate(b):
   if p:
-   n+=1;r=i>>2;f=(i&3)*2+(r&1);a=abs(p)
-   v=140 if a==2 else 100+(r if p>0 else 7-r)*4
-   if a==2:k+=1 if p>0 else -1
+   r=i>>2;f=(i&3)*2+(r&1);a=abs(p)
+   v=100+(r if p>0 else 7-r)*4 if a==1 else 175
    if 2<=f<=5 and 2<=r<=5:v+=6 if a==1 else 4
    t+=v if p>0 else -v
- return t+k*(24-n)*4
+ return t
 def caps(b,s,i,p,pa,out):
  f=False
  for st,ju,dr in NB[i]:
@@ -59,7 +58,7 @@ def undo(b,pa,c,cr,s):
  x=b[pa[-1]];b[pa[-1]]=0
  for m,q in c:b[m]=q
  b[pa[0]]=s if cr else x
-def j(p):return len(p)-1 if abs(p[1]-p[0])>6 else 0
+def j(p):return len(p)-1 if abs((p[1]>>2)-(p[0]>>2))==2 else 0
 def qs(b,s,a,be):
  global ND
  ND+=1
@@ -76,12 +75,12 @@ def qs(b,s,a,be):
   if v>a:a=v
   if a>=be:break
  return a
-def ab(b,s,d,a,be,pl,nc):
+def ab(b,s,d,a,be,pl):
  global ND
  ND+=1
  if ND>LIM:raise AB
  if d<=0:return qs(b,s,a,be)
- k=(tuple(b),s,nc);e=TT.get(k)
+ k=(tuple(b),s);e=TT.get(k)
  if e and e[0]>=d:
   if e[2]==0:return e[1]
   if e[2]==1 and e[1]>=be:return e[1]
@@ -92,7 +91,7 @@ def ab(b,s,d,a,be,pl,nc):
  ms.sort(key=lambda m:(m!=bm,-j(m),m!=KI[pl][0] and m!=KI[pl][1]))
  ao=a;best=-10001;bestm=ms[0]
  for m in ms:
-  c,cr=do(b,m,s);v=0 if not c and nc>38 else -ab(b,-s,d-1,-be,-a,pl+1,0 if c else nc+1);undo(b,m,c,cr,s)
+  c,cr=do(b,m,s);v=-ab(b,-s,d-1,-be,-a,pl+1);undo(b,m,c,cr,s)
   if v>best:best=v;bestm=m
   if best>a:a=best
   if a>=be:
@@ -103,7 +102,7 @@ def ab(b,s,d,a,be,pl,nc):
  return best
 def choose(pos,legal):
  global ND
- f=pos.split();b=[MP[c] for c in f[0]];s=1 if f[1]=="b" else -1;nc=int(f[2])
+ f=pos.split();b=[MP[c] for c in f[0]];s=1 if f[1]=="b" else -1
  if len(legal)==1:return legal[0]
  ms=[(m,[IX[m[i:i+2]] for i in range(0,len(m),2)]) for m in legal]
  def rk(x):
@@ -113,7 +112,7 @@ def choose(pos,legal):
   try:
    a=-10001;bv=-10001;bm=best;sc=[]
    for m,pa in ms:
-    c,cr=do(b,pa,s);v=0 if not c and nc>38 else -ab(b,-s,d-1,-10001,-a,1,0 if c else nc+1);undo(b,pa,c,cr,s)
+    c,cr=do(b,pa,s);v=-ab(b,-s,d-1,-10001,-a,1);undo(b,pa,c,cr,s)
     sc.append((v,m,pa))
     if v>bv:bv=v;bm=m
     if v>a:a=v
